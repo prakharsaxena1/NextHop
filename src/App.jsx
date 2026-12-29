@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import Dashboard from './components/Dashboard.jsx';
 import JobsPage from './components/JobsPage.jsx';
 import EventsPage from './components/EventsPage.jsx';
+import TargetsPage from './components/TargetsPage.jsx';
 import SettingsPage from './components/SettingsPage.jsx';
-import { DUMMY_JOBS } from './dummyData.js';
+import { fetchJobs, fetchTargets } from './api.js';
 
 const DEFAULT_USER = 'Demo User';
 
@@ -18,8 +19,10 @@ export default function App() {
   const [user, setUser] = useState(getInitialUser);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
-  // The dashboard graph always renders dummy data.
-  const [chartJobs] = useState(DUMMY_JOBS);
+  const [jobs, setJobs] = useState([]);
+  const [targets, setTargets] = useState([]);
+  const [dashboardLoading, setDashboardLoading] = useState(false);
+  const [dashboardError, setDashboardError] = useState('');
 
   useEffect(() => {
     const onDocClick = (e) => {
@@ -28,6 +31,27 @@ export default function App() {
     document.addEventListener('click', onDocClick);
     return () => document.removeEventListener('click', onDocClick);
   }, []);
+
+  const loadDashboard = async () => {
+    setDashboardLoading(true);
+    setDashboardError('');
+    try {
+      const [jobsData, targetsData] = await Promise.all([
+        fetchJobs(),
+        fetchTargets(),
+      ]);
+      setJobs(jobsData.jobs || []);
+      setTargets(targetsData.targets || []);
+    } catch (e) {
+      setDashboardError(e.message);
+    } finally {
+      setDashboardLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (page === 'dashboard') loadDashboard();
+  }, [page]);
 
   const logout = () => {
     localStorage.setItem('nexthop_logged_out', '1');
@@ -45,6 +69,7 @@ export default function App() {
   const navItems = [
     { key: 'jobs', label: 'Jobs' },
     { key: 'events', label: 'Events' },
+    { key: 'targets', label: 'Targets' },
     { key: 'settings', label: 'Settings' },
   ];
 
@@ -116,9 +141,18 @@ export default function App() {
       </nav>
 
       <main className="main-area">
-        {page === 'dashboard' && <Dashboard jobs={chartJobs} />}
+        {page === 'dashboard' && (
+          <Dashboard
+            jobs={jobs}
+            targets={targets}
+            loading={dashboardLoading}
+            error={dashboardError}
+            onRefresh={loadDashboard}
+          />
+        )}
         {page === 'jobs' && <JobsPage />}
         {page === 'events' && <EventsPage />}
+        {page === 'targets' && <TargetsPage />}
         {page === 'settings' && <SettingsPage />}
       </main>
     </div>

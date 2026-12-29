@@ -9,6 +9,12 @@ import {
 const emptyForm = {
   company: '',
   designation: '',
+  work_mode: '',
+  location: '',
+  company_url: '',
+  notes: '',
+  reason_for_leaving: '',
+  currency: 'INR',
   joined_date: '',
   exit_date: '',
   start_ctc: '',
@@ -23,6 +29,12 @@ function jobToForm(job) {
   return {
     company: job.company || '',
     designation: job.designation || '',
+    work_mode: job.work_mode || '',
+    location: job.location || '',
+    company_url: job.company_url || '',
+    notes: job.notes || '',
+    reason_for_leaving: job.reason_for_leaving || '',
+    currency: job.currency || 'INR',
     joined_date: job.joined_date || '',
     exit_date: job.exit_date || '',
     start_ctc: job.salary_start?.ctc ?? '',
@@ -34,23 +46,36 @@ function jobToForm(job) {
   };
 }
 
+function toNum(v) {
+  if (v === '' || v == null) return 0;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
 function formToPayload(f) {
-  return {
+  const payload = {
     company: f.company.trim(),
     designation: f.designation.trim(),
+    location: f.location.trim(),
+    company_url: f.company_url.trim(),
+    notes: f.notes.trim(),
+    reason_for_leaving: f.reason_for_leaving.trim(),
+    currency: f.currency.trim() || 'INR',
     joined_date: f.joined_date.trim(),
-    exit_date: f.exit_date.trim(),
+    exit_date: f.exit_date.trim() || null,
     salary_start: {
-      ctc: String(f.start_ctc),
-      fixed: String(f.start_fixed),
-      variable: String(f.start_variable),
+      ctc: toNum(f.start_ctc),
+      fixed: toNum(f.start_fixed),
+      variable: toNum(f.start_variable),
     },
     salary_end: {
-      ctc: String(f.end_ctc),
-      fixed: String(f.end_fixed),
-      variable: String(f.end_variable),
+      ctc: toNum(f.end_ctc),
+      fixed: toNum(f.end_fixed),
+      variable: toNum(f.end_variable),
     },
   };
+  if (f.work_mode) payload.work_mode = f.work_mode;
+  return payload;
 }
 
 function fmt(v) {
@@ -129,7 +154,7 @@ export default function JobsPage() {
   };
 
   const onDelete = async (id) => {
-    if (!window.confirm('Delete this job?')) return;
+    if (!window.confirm('Delete this job and all its events?')) return;
     setError('');
     try {
       await deleteJob(id);
@@ -155,14 +180,44 @@ export default function JobsPage() {
           <div className="form-grid">
             <Field label="Company" value={form.company} onChange={onChange('company')} required />
             <Field label="Designation" value={form.designation} onChange={onChange('designation')} required />
-            <Field label="Joined date (DD-MM-YYYY)" value={form.joined_date} onChange={onChange('joined_date')} />
-            <Field label="Exit date (DD-MM-YYYY)" value={form.exit_date} onChange={onChange('exit_date')} />
+
+            <label className="field">
+              <span>Work mode</span>
+              <select value={form.work_mode} onChange={onChange('work_mode')}>
+                <option value="">—</option>
+                <option value="onsite">Onsite</option>
+                <option value="hybrid">Hybrid</option>
+                <option value="remote">Remote</option>
+              </select>
+            </label>
+            <Field label="Location" value={form.location} onChange={onChange('location')} />
+
+            <Field
+              label="Joined date (YYYY-MM-DD or DD-MM-YYYY)"
+              value={form.joined_date}
+              onChange={onChange('joined_date')}
+            />
+            <Field
+              label="Exit date (YYYY-MM-DD or DD-MM-YYYY, blank = current)"
+              value={form.exit_date}
+              onChange={onChange('exit_date')}
+            />
+
             <Field label="Start CTC" value={form.start_ctc} onChange={onChange('start_ctc')} />
             <Field label="Start Fixed" value={form.start_fixed} onChange={onChange('start_fixed')} />
             <Field label="Start Variable" value={form.start_variable} onChange={onChange('start_variable')} />
             <Field label="End CTC" value={form.end_ctc} onChange={onChange('end_ctc')} />
             <Field label="End Fixed" value={form.end_fixed} onChange={onChange('end_fixed')} />
             <Field label="End Variable" value={form.end_variable} onChange={onChange('end_variable')} />
+
+            <Field label="Currency" value={form.currency} onChange={onChange('currency')} />
+            <Field label="Company URL" value={form.company_url} onChange={onChange('company_url')} />
+            <Field label="Reason for leaving" value={form.reason_for_leaving} onChange={onChange('reason_for_leaving')} />
+
+            <label className="field field-wide">
+              <span>Notes</span>
+              <textarea value={form.notes} onChange={onChange('notes')} rows={2} />
+            </label>
           </div>
           <div className="form-actions">
             <button type="button" className="btn" onClick={closeForm}>
@@ -186,6 +241,8 @@ export default function JobsPage() {
                 <h3>
                   {job.company}
                   <span className="pill">{job.designation}</span>
+                  {job.work_mode && <span className="pill">{job.work_mode}</span>}
+                  {job.location && <span className="pill">{job.location}</span>}
                 </h3>
                 <p className="crud-meta">
                   {job.joined_date || '—'} → {job.exit_date || 'Present'}
@@ -194,6 +251,7 @@ export default function JobsPage() {
                   Start CTC: {fmt(job.salary_start?.ctc)} · End CTC:{' '}
                   {fmt(job.salary_end?.ctc)}
                 </p>
+                {job.notes && <p className="crud-meta">{job.notes}</p>}
               </div>
               <div className="crud-actions">
                 <button type="button" className="btn small" onClick={() => openEdit(job)}>
