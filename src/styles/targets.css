@@ -1,0 +1,237 @@
+/* Targets page cards, filter chips, company chips, company form builder */
+
+.filter-chips {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.filter-chip {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.filter-chip:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+.filter-chip.active {
+  color: var(--text);
+  background: var(--panel-2);
+  border-color: var(--accent);
+}
+
+.target-card-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.target-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.95rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.target-card.completed {
+  border-color: color-mix(in srgb, #34d399 30%, var(--border));
+  background: color-mix(in srgb, #34d399 3%, var(--panel));
+}
+
+.target-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.target-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.target-card-title-row h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.target-card-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+@media (max-width: 560px) {
+  .target-card-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+.target-metric {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.target-range-main {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.target-range-inr {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.target-achieved-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  align-items: baseline;
+  background: rgba(52, 211, 153, 0.08);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  color: #34d399;
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+.target-achieved-label {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  opacity: 0.85;
+}
+
+.target-card-companies {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.target-company-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.45rem;
+}
+
+.target-company-chip {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.78rem;
+}
+
+.target-company-chip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.target-company-chip-top strong {
+  font-size: 0.82rem;
+}
+
+.target-company-links {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.target-company-links a {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.72rem;
+}
+
+.target-company-links a:hover {
+  text-decoration: underline;
+}
+
+.target-company-role {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.target-company-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  color: var(--muted);
+  font-size: 0.74rem;
+  align-items: center;
+}
+
+.target-company-notes {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.target-card-notes {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+}
+
+/* ---------- Company builder inside Target modal ---------- */
+
+.companies-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.company-row {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.7rem 0.75rem;
+  margin-bottom: 0.55rem;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.company-row-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 0.75rem;
+}
+
+.company-row .field input,
+.company-row .field select {
+  padding: 0.4rem 0.5rem;
+  font-size: 0.8rem;
+}
+
+.company-remove {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 720px) {
+  .company-row-grid { grid-template-columns: 1fr; }
+}
